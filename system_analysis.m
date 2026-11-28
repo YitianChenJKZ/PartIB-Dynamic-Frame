@@ -39,7 +39,7 @@ K = k*[2 -1 0;-1 2 -1;0 -1 1]; % create the stiffness matrix
 w0 = sort(sqrt(eig(K, M)));
 
 % Absorber mass at each floor
-m_abs = [0.1, 0.2, 0.1];
+m_abs = [0.15, 0.15, 0.15];
 
 % Absorber property matrix of rows, following the convention [floor, absorber mass,
 % stiffness]. 
