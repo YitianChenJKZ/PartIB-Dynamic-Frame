@@ -2,9 +2,7 @@
 % 1A vibration lab.
 % Based on code written by Penny Cox, now maintained by Aidan Reilly.
 %  Tidied up by Jim Woodhouse October 2012
-% Code applied by Yitian Chen November 2026
-
-
+%
 close all
 clear all
 
@@ -31,46 +29,8 @@ k = (24*E*I)/(L*L*L); % static stiffness for each floor
 M = m*eye(N); % create the mass matrix
 K = k*[2 -1 0;-1 2 -1;0 -1 1]; % create the stiffness matrix
 
-% Modified the M and K matrices above to include the effect of mass
-% absorbers on each floor
-
-% Natural frequencies of frame without absorbers sorted by lowest to
-% highest
-w0 = sort(sqrt(eig(K, M)));
-
-% Absorber mass at each floor
-m_abs = [0.15, 0.15, 0.15];
-
-% Absorber property matrix of rows, following the convention [floor, absorber mass,
-% stiffness]. 
-
-absorbers = [ 3, m_abs(3), m_abs(3) * w0(1)^2; % floor 3 tuned to mode 1
-    2, m_abs(2), m_abs(2) * w0(3)^2; % floor 2 tuned to mode 3
-    1, m_abs(1), m_abs(1) * w0(2)^2;]; % floor 1 tuned to mode 2
-
-% Add the absorber properties to M and K matrices one at a time
-
-for j = 1:size(absorbers, 1)
-
-    floor = absorbers(j, 1);
-    absorber_mass = absorbers(j, 2);
-    absorber_stiffness = absorbers(j, 3);
-
-    i = size(M, 1) + 1; % index of absorber DOF
-
-    M(i, i) = absorber_mass; 
-    K(i, i) = absorber_stiffness;
-    K(floor, floor) = K(floor, floor) + absorber_stiffness;
-    K(i, floor) = -absorber_stiffness;
-    K(floor, i) = -absorber_stiffness;
-
-end
-
-N = size(M, 1); % should be 6 DOF with 3 floors and 3 absorbers
-
-F = zeros(N, 1); % force vector
-
-F(1) = 1; % unit force applied to floor 1
+% To include vibration absorbers, you will need to modify
+%   the mass and stiffness matrices (above)
 
 [V,D] = eig(K,M);
 syms w;
@@ -85,7 +45,7 @@ modeshapes = V
 
 B = K - ((w*w)*M); 
 % harmonic solution for unit force at floor 1
-disp = (inv(B))*F;
+disp = (inv(B))*[1;0;0];
 
 %start of ezplot section
 if (plottype == 1)
@@ -111,7 +71,7 @@ all_disp = [];
 for w = 1:130;
   B = K - ((w*w)*M); 
   % harmonic solution for unit force at floor 1
-  disp = (inv(B))*F;
+  disp = (inv(B))*[1;0;0];
   all_disp = [all_disp disp];
 end
 w = 1:130;
